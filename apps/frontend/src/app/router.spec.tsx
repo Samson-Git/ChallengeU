@@ -3,6 +3,15 @@ import { renderWithProviders, testUsers } from '../testing/render';
 import { AppRoutes } from './router';
 
 vi.mock('../features/auth/api', () => ({ fetchDemoAccounts: vi.fn().mockResolvedValue([]) }));
+// Pages under test fetch data: keep them away from the network.
+vi.mock('../features/bookings/api', () => ({
+  fetchCoaches: vi.fn().mockResolvedValue([]),
+  fetchCoachSlots: vi.fn().mockResolvedValue([]),
+  fetchEligibility: vi.fn().mockResolvedValue({ canBook: true, reason: null, upcomingCount: 0, maxUpcoming: 3 }),
+  fetchMyBookings: vi.fn().mockResolvedValue([]),
+  createBooking: vi.fn(),
+  cancelBooking: vi.fn(),
+}));
 
 describe('AppRoutes', () => {
   it('sends a logged-out visitor to the login page', async () => {

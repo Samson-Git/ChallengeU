@@ -1,4 +1,13 @@
-import { dayKey, formatDateTime, formatDayLabel, formatTime, zonedToUtcIso } from './format';
+import {
+  dayKey,
+  formatDateTime,
+  formatDayLabel,
+  formatShortDate,
+  formatTime,
+  formatTimeRange,
+  minutesBetween,
+  zonedToUtcIso,
+} from './format';
 
 describe('formatting in the viewer time zone', () => {
   const instant = '2027-07-15T17:00:00.000Z';
@@ -23,5 +32,14 @@ describe('formatting in the viewer time zone', () => {
 
   it('labels a date', () => {
     expect(formatDayLabel('2027-03-08')).toBe('Mon, Mar 8');
+  });
+
+  it('formats a slot range and date in 24-hour time, per zone', () => {
+    const start = '2027-07-15T17:00:00.000Z';
+    const end = '2027-07-15T17:30:00.000Z';
+    expect(formatTimeRange(start, end, 'America/Vancouver')).toBe('10:00–10:30');
+    expect(formatTimeRange(start, end, 'Europe/Paris')).toBe('19:00–19:30');
+    expect(formatShortDate(start, 'Europe/Paris')).toBe('Thu Jul 15');
+    expect(minutesBetween(start, end)).toBe(30);
   });
 });

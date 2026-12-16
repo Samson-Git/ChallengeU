@@ -18,3 +18,17 @@ export const dayKey = (iso: string, timeZone: string): string => formatInTimeZon
 /** A wall-clock date + time in `timeZone`, as a UTC ISO instant (what the API expects). */
 export const zonedToUtcIso = (date: string, time: string, timeZone: string): string =>
   fromZonedTime(`${date}T${time}:00`, timeZone).toISOString();
+
+/** 24-hour wall-clock time, e.g. "09:00". */
+export const formatClock = (iso: string, timeZone: string): string => formatInTimeZone(iso, timeZone, 'HH:mm');
+
+/** e.g. "09:00–09:30". */
+export const formatTimeRange = (startIso: string, endIso: string, timeZone: string): string =>
+  `${formatClock(startIso, timeZone)}–${formatClock(endIso, timeZone)}`;
+
+/** e.g. "Wed Dec 16". */
+export const formatShortDate = (iso: string, timeZone: string): string => formatInTimeZone(iso, timeZone, 'EEE MMM d');
+
+/** Length of an interval in minutes (display only). */
+export const minutesBetween = (startIso: string, endIso: string): number =>
+  Math.round((Date.parse(endIso) - Date.parse(startIso)) / 60_000);

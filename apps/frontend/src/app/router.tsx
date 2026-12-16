@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { LoginPage } from '../features/auth';
+import { BookSessionPage, CoachSessionsPage, MySessionsPage } from '../features/bookings';
 import { HOME_PATH, RequireAuth, RequireRole, useAuth } from '../shared/auth';
 import { AppLayout } from './layout';
 import { PlaceholderPage } from './placeholder-page';
@@ -24,13 +25,13 @@ export function AppRoutes() {
         <Route index element={<HomeRedirect />} />
 
         <Route element={<RequireRole roles={['STUDENT']} />}>
-          <Route path="/book" element={<PlaceholderPage title="Book a session" />} />
-          <Route path="/sessions" element={<PlaceholderPage title="My sessions" />} />
+          <Route path="/book" element={<BookSessionPage />} />
+          <Route path="/sessions" element={<MySessionsPage />} />
         </Route>
 
         <Route element={<RequireRole roles={['COACH']} />}>
           <Route path="/coach/availability" element={<PlaceholderPage title="My availability" />} />
-          <Route path="/coach/sessions" element={<PlaceholderPage title="My sessions" />} />
+          <Route path="/coach/sessions" element={<CoachSessionsPage />} />
         </Route>
 
         <Route element={<RequireRole roles={['ENROLLMENT_STAFF']} />}>
