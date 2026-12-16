@@ -6,3 +6,112 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+enum UserRole {
+  STUDENT
+  COACH
+  ENROLLMENT_STAFF
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum BookingStatus {
+  ACTIVE
+  CANCELLED
+}
+
+enum NotificationType {
+  BOOKING_CONFIRMED
+  BOOKING_CANCELLED
+}
+
+/// Identity directory (users module): everyone who can log in.
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String
+  role      UserRole
+  /// IANA time zone, e.g. America/Toronto
+  timezone  String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  enrollment      Enrollment?
+  slots           AvailabilitySlot[]
+  studentBookings Booking[]          @relation("StudentBookings")
+  coachBookings   Booking[]          @relation("CoachBookings")
+  notifications   Notification[]
+
+  @@map("users")
+}
+
+/// Owned by the enrollment module (planned to move to an external system).
+model Enrollment {
+  studentId  String           @id @map("student_id")
+  status     EnrollmentStatus @default(ACTIVE)
+  enrolledAt DateTime         @default(now()) @map("enrolled_at") @db.Timestamptz(3)
+  updatedAt  DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  student User @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@map("enrollments")
+}
+
+/// Owned by the availability module. Immutable once published.
+model AvailabilitySlot {
+  id        String   @id @default(uuid())
+  coachId   String   @map("coach_id")
+  startsAt  DateTime @map("starts_at") @db.Timestamptz(3)
+  endsAt    DateTime @map("ends_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  coach    User      @relation(fields: [coachId], references: [id])
+  bookings Booking[]
+
+  @@index([coachId, startsAt])
+  @@map("availability_slots")
+}
+
+/// Owned by the bookings module. Never deleted: cancelling keeps history.
+model Booking {
+  id           String        @id @default(uuid())
+  slotId       String        @map("slot_id")
+  /// = slotId while ACTIVE, NULL once CANCELLED. UNIQUE + NULLs are distinct in PostgreSQL
+  /// => at most one ACTIVE booking per slot, enforced by the database.
+  activeSlotId String?       @unique @map("active_slot_id")
+  studentId    String        @map("student_id")
+  /// Snapshot of the slot at booking time (slots are immutable).
+  coachId      String        @map("coach_id")
+  startsAt     DateTime      @map("starts_at") @db.Timestamptz(3)
+  endsAt       DateTime      @map("ends_at") @db.Timestamptz(3)
+  status       BookingStatus @default(ACTIVE)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  cancelledAt  DateTime?     @map("cancelled_at") @db.Timestamptz(3)
+
+  slot    AvailabilitySlot @relation(fields: [slotId], references: [id])
+  student User             @relation("StudentBookings", fields: [studentId], references: [id])
+  coach   User             @relation("CoachBookings", fields: [coachId], references: [id])
+
+  @@index([studentId, status, startsAt])
+  @@index([coachId, status, startsAt])
+  @@index([slotId])
+  @@map("bookings")
+}
+
+/// Owned by the notifications module (storage of the in-app channel).
+model Notification {
+  id          String           @id @default(uuid())
+  recipientId String           @map("recipient_id")
+  type        NotificationType
+  message     String
+  bookingId   String?          @map("booking_id")
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  readAt      DateTime?        @map("read_at") @db.Timestamptz(3)
+
+  recipient User @relation(fields: [recipientId], references: [id])
+
+  @@index([recipientId, createdAt])
+  @@map("notifications")
+}
