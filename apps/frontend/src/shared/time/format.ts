@@ -32,3 +32,6 @@ export const formatShortDate = (iso: string, timeZone: string): string => format
 /** Length of an interval in minutes (display only). */
 export const minutesBetween = (startIso: string, endIso: string): number =>
   Math.round((Date.parse(endIso) - Date.parse(startIso)) / 60_000);
+
+/** e.g. "Dec 16, 2026". */
+export const formatDate = (iso: string, timeZone: string): string => formatInTimeZone(iso, timeZone, 'MMM d, yyyy');

@@ -12,6 +12,13 @@ vi.mock('../features/bookings/api', () => ({
   createBooking: vi.fn(),
   cancelBooking: vi.fn(),
 }));
+vi.mock('../features/availability/api', () => ({ fetchMySlots: vi.fn().mockResolvedValue([]), publishSlot: vi.fn() }));
+vi.mock('../features/enrollment/api', () => ({
+  fetchStudents: vi.fn().mockResolvedValue([]),
+  registerStudent: vi.fn(),
+  updateStudentStatus: vi.fn(),
+}));
+vi.mock('../features/notifications/api', () => ({ fetchNotifications: vi.fn().mockResolvedValue([]) }));
 
 describe('AppRoutes', () => {
   it('sends a logged-out visitor to the login page', async () => {

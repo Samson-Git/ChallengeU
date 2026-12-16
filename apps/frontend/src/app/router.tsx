@@ -1,9 +1,11 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { LoginPage } from '../features/auth';
+import { CoachAvailabilityPage } from '../features/availability';
 import { BookSessionPage, CoachSessionsPage, MySessionsPage } from '../features/bookings';
+import { EnrollmentPage } from '../features/enrollment';
+import { NotificationsPage } from '../features/notifications';
 import { HOME_PATH, RequireAuth, RequireRole, useAuth } from '../shared/auth';
 import { AppLayout } from './layout';
-import { PlaceholderPage } from './placeholder-page';
 
 function HomeRedirect() {
   const { user } = useAuth();
@@ -30,15 +32,15 @@ export function AppRoutes() {
         </Route>
 
         <Route element={<RequireRole roles={['COACH']} />}>
-          <Route path="/coach/availability" element={<PlaceholderPage title="My availability" />} />
+          <Route path="/coach/availability" element={<CoachAvailabilityPage />} />
           <Route path="/coach/sessions" element={<CoachSessionsPage />} />
         </Route>
 
         <Route element={<RequireRole roles={['ENROLLMENT_STAFF']} />}>
-          <Route path="/enrollment" element={<PlaceholderPage title="Students" />} />
+          <Route path="/enrollment" element={<EnrollmentPage />} />
         </Route>
 
-        <Route path="/notifications" element={<PlaceholderPage title="Notifications" />} />
+        <Route path="/notifications" element={<NotificationsPage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
