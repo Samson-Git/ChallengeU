@@ -5,12 +5,22 @@ import { ClockModule } from '../common/clock';
 import { AllExceptionsFilter } from '../common/errors';
 import { DatabaseModule } from '../database/database.module';
 import { AuthModule } from '../modules/auth';
+import { AvailabilityModule } from '../modules/availability';
+import { EnrollmentModule } from '../modules/enrollment';
 import { UsersModule } from '../modules/users';
 import { HealthController } from './health.controller';
 
 /** Composition root: wires infrastructure and business modules, nothing else. */
 @Module({
-  imports: [DatabaseModule, ClockModule, EventEmitterModule.forRoot(), UsersModule, AuthModule],
+  imports: [
+    DatabaseModule,
+    ClockModule,
+    EventEmitterModule.forRoot(),
+    UsersModule,
+    AuthModule,
+    EnrollmentModule,
+    AvailabilityModule,
+  ],
   controllers: [HealthController],
   providers: [{ provide: APP_FILTER, useClass: AllExceptionsFilter }],
 })
