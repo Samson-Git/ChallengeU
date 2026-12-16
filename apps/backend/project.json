@@ -63,6 +63,14 @@
           "buildTarget": "backend:build:production"
         }
       }
+    },
+    "test-integration": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx vitest run --config vitest.integration.config.mts",
+        "cwd": "apps/backend"
+      },
+      "cache": false
     }
   }
 }
