@@ -2,7 +2,27 @@
   "name": "ChallengeU",
   "version": "1.0.0",
   "private": true,
-  "scripts": {},
+  "engines": {
+    "node": ">=24"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "scripts": {
+    "setup": "node tools/ensure-env.mjs && docker compose up -d --wait && prisma migrate deploy && prisma db seed",
+    "dev": "nx run-many -t serve -p backend frontend",
+    "test": "docker compose up -d --wait postgres-test && nx run-many -t test test-integration",
+    "test:unit": "nx run-many -t test",
+    "test:integration": "docker compose up -d --wait postgres-test && nx run backend:test-integration",
+    "lint": "nx run-many -t lint",
+    "typecheck": "nx run-many -t typecheck",
+    "build": "nx run-many -t build",
+    "verify": "nx run-many -t lint typecheck test build",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "prisma db seed",
+    "db:reset": "prisma migrate reset --force",
+    "db:studio": "prisma studio"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Samson-Git/ChallengeU.git"
