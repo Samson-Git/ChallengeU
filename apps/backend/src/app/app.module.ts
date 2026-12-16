@@ -6,6 +6,7 @@ import { AllExceptionsFilter } from '../common/errors';
 import { DatabaseModule } from '../database/database.module';
 import { AuthModule } from '../modules/auth';
 import { AvailabilityModule } from '../modules/availability';
+import { BookingsModule } from '../modules/bookings';
 import { EnrollmentModule } from '../modules/enrollment';
 import { UsersModule } from '../modules/users';
 import { HealthController } from './health.controller';
@@ -20,6 +21,7 @@ import { HealthController } from './health.controller';
     AuthModule,
     EnrollmentModule,
     AvailabilityModule,
+    BookingsModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_FILTER, useClass: AllExceptionsFilter }],
