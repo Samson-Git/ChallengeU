@@ -8,7 +8,7 @@ describe('Enrollment', () => {
 
   beforeAll(async () => {
     t = await createTestApp();
-    f = factories(t.prisma);
+    f = factories(t.prisma, t.clock);
   });
   afterAll(() => t.app.close());
 

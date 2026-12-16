@@ -2,10 +2,14 @@ import { randomUUID } from 'node:crypto';
 import type { BookingStatus, EnrollmentStatus, SupportedTimezone } from '@challengeu/contracts';
 import type { AvailabilitySlot, Booking, User } from '@prisma/client';
 import type { PrismaService } from '../../../src/database/prisma.service';
+import type { Clock } from '../../../src/common/clock';
 import { MINUTE } from './fake-clock';
 
-/** Direct database inserts, to arrange state (including the past) without going through the API. */
-export function factories(prisma: PrismaService) {
+/**
+ * Direct database inserts, to arrange state (including the past) without going through the API.
+ * Defaults that need "now" read the test app's fake clock, never the real time.
+ */
+export function factories(prisma: PrismaService, clock: Clock) {
   const createUser = (role: User['role'], name: string, timezone: SupportedTimezone) =>
     prisma.user.create({
       data: { email: `${role.toLowerCase()}-${randomUUID()}@challengeu.test`, name, role, timezone },
@@ -40,7 +44,7 @@ export function factories(prisma: PrismaService) {
       studentId: string,
       slot: AvailabilitySlot,
       status: BookingStatus = 'ACTIVE',
-      cancelledAt: Date | null = status === 'CANCELLED' ? new Date() : null,
+      cancelledAt: Date | null = status === 'CANCELLED' ? clock.now() : null,
     ): Promise<Booking> =>
       prisma.booking.create({
         data: {

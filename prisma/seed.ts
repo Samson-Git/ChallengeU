@@ -12,6 +12,8 @@ import {
   UserRole,
 } from '@prisma/client';
 import { formatInTimeZone, fromZonedTime } from 'date-fns-tz';
+// Same wording as live notifications (pure function: no Nest, no I/O).
+import { buildBookingMessage } from '../apps/backend/src/modules/notifications/booking-messages';
 
 const prisma = new PrismaClient();
 
@@ -108,18 +110,6 @@ function assertNoOverlap(slots: SeedSlot[]): void {
   }
 }
 
-function confirmationMessage(student: SeedUser, coach: SeedUser, startsAt: Date): string {
-  const when = new Intl.DateTimeFormat('en-US', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: student.timezone,
-  }).format(startsAt);
-  const zone = new Intl.DateTimeFormat('en-US', { timeZone: student.timezone, timeZoneName: 'short' })
-    .formatToParts(startsAt)
-    .find((p) => p.type === 'timeZoneName')?.value;
-  return `Your session with ${coach.name} on ${when} ${zone} is confirmed.`;
-}
-
 async function main(): Promise<void> {
   const now = new Date();
 
@@ -213,7 +203,12 @@ async function main(): Promise<void> {
           data: {
             recipientId: student.id,
             type: NotificationType.BOOKING_CONFIRMED,
-            message: confirmationMessage(student, coach, s.startsAt),
+            message: buildBookingMessage({
+              type: NotificationType.BOOKING_CONFIRMED,
+              counterpartName: coach.name,
+              startsAt: s.startsAt,
+              recipientTimeZone: student.timezone,
+            }),
             bookingId,
             createdAt,
           },

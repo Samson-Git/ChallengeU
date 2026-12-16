@@ -11,7 +11,7 @@ describe('Bookings (rules 3, 4 and 5)', () => {
 
   beforeAll(async () => {
     t = await createTestApp();
-    f = factories(t.prisma);
+    f = factories(t.prisma, t.clock);
   });
   afterAll(() => t.app.close());
 

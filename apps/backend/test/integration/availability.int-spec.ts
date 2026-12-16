@@ -9,7 +9,7 @@ describe('Availability (rules 1 and 2)', () => {
 
   beforeAll(async () => {
     t = await createTestApp();
-    f = factories(t.prisma);
+    f = factories(t.prisma, t.clock);
   });
   afterAll(() => t.app.close());
 

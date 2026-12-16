@@ -1,5 +1,6 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { ApiError } from '../../../shared/api';
 import { renderWithProviders, testUsers } from '../../../testing/render';
 import * as api from '../api';
 import { booking } from '../test-data';
@@ -15,6 +16,7 @@ const rowOf = async (text: RegExp) => (await screen.findByText(text)).closest('l
 
 describe('MySessionsPage', () => {
   beforeEach(() => {
+    vi.clearAllMocks(); // "not called" assertions must not see calls from a previous test
     vi.mocked(api.fetchMyBookings).mockImplementation(async (scope) =>
       scope === 'upcoming'
         ? [tooLate, cancellable]
@@ -52,6 +54,36 @@ describe('MySessionsPage', () => {
     expect(api.cancelBooking).toHaveBeenCalledOnce();
     expect(api.cancelBooking).toHaveBeenCalledWith('b-later');
     expect(await screen.findByText(/^Session cancelled: /)).toBeInTheDocument();
+    // The bookings queries are invalidated: the upcoming list is fetched again.
+    await waitFor(() => expect(vi.mocked(api.fetchMyBookings).mock.calls.filter(([s]) => s === 'upcoming')).toHaveLength(2));
+  });
+
+  it('"Back" closes the confirmation without calling the API', async () => {
+    renderPage();
+    const row = await rowOf(/Jan 20/);
+
+    await userEvent.click(within(row).getByRole('button', { name: 'Cancel session' }));
+    await userEvent.click(within(row).getByRole('button', { name: 'Back' }));
+
+    expect(api.cancelBooking).not.toHaveBeenCalled();
+    expect(within(row).queryByText('Cancel this session?')).not.toBeInTheDocument();
+    expect(within(row).getByRole('button', { name: 'Cancel session' })).toBeEnabled();
+  });
+
+  it('shows the message for the error code when the cancellation fails', async () => {
+    vi.mocked(api.cancelBooking).mockRejectedValue(
+      new ApiError(422, 'CANCELLATION_TOO_LATE', 'server text, not shown'),
+    );
+    renderPage();
+    const row = await rowOf(/Jan 20/);
+
+    await userEvent.click(within(row).getByRole('button', { name: 'Cancel session' }));
+    await userEvent.click(within(row).getByRole('button', { name: 'Yes, cancel' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Could not cancel this session');
+    expect(alert).toHaveTextContent('Sessions can only be cancelled at least 24 hours before they start.');
+    expect(screen.queryByText(/^Session cancelled: /)).not.toBeInTheDocument();
   });
 
   it('shows the history with a status badge on demand', async () => {
@@ -64,5 +96,6 @@ describe('MySessionsPage', () => {
     const history = screen.getByRole('region', { name: 'History' });
     expect(await within(history).findByText('Cancelled')).toBeInTheDocument();
     expect(within(history).getAllByText('Upcoming')).toHaveLength(2);
+    expect(within(history).queryByRole('button', { name: 'Cancel session' })).not.toBeInTheDocument();
   });
 });

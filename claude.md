@@ -16,7 +16,7 @@ Evaluation focus: modularity (backend AND frontend), business rules that read cl
 ## Commands
 - `npm run setup` · `npm run dev` · `npm test` · `npm run test:unit` · `npm run test:integration` · `npm run verify`
 - `npx nx test backend` · `npx nx run backend:test-integration` · `npx nx test frontend` · `npx nx test contracts`
-- `npx nx lint <project>` · `npx nx build <project>` · `npx nx typecheck frontend` · `npx nx serve backend` · `npx nx serve frontend`
+- `npx nx lint <project>` · `npx nx build <project>` · `npx nx typecheck frontend` · `npx nx typecheck backend` · `npx nx serve backend` · `npx nx serve frontend`
 - `npx prisma migrate dev --name <name> [--create-only]` · `npx prisma db seed` · `npx prisma studio`
 - `docker compose up -d --wait` · `docker compose ps`
 
