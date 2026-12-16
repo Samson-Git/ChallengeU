@@ -8,6 +8,7 @@ import { AuthModule } from '../modules/auth';
 import { AvailabilityModule } from '../modules/availability';
 import { BookingsModule } from '../modules/bookings';
 import { EnrollmentModule } from '../modules/enrollment';
+import { NotificationsModule } from '../modules/notifications';
 import { UsersModule } from '../modules/users';
 import { HealthController } from './health.controller';
 
@@ -22,6 +23,7 @@ import { HealthController } from './health.controller';
     EnrollmentModule,
     AvailabilityModule,
     BookingsModule,
+    NotificationsModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_FILTER, useClass: AllExceptionsFilter }],
